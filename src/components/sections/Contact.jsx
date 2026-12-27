@@ -38,13 +38,18 @@ export function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status.state === 'loading') return;
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
       setStatus({ state: 'error', text: 'Please fill in your name, email, and message.' });
       return;
     }
     setStatus({ state: 'loading', text: 'Sending…' });
     try {
-      const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+      const configuredBase =
+        import.meta.env.VITE_API_BASE_URL ||
+        import.meta.env.VITE_API_URL ||
+        (import.meta.env.PROD ? 'https://personal-portfolio-backend-brown.vercel.app' : '');
+      const apiBase = configuredBase.trim().replace(/\/+$/, '');
       const response = await fetch(`${apiBase}/api/contact`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -57,14 +62,25 @@ export function Contact() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        setStatus({ state: 'error', text: data.detail || 'Could not send message.' });
+        const fallbackMsg =
+          response.status === 503
+            ? 'Email service is not configured yet on the backend.'
+            : response.status === 404
+            ? 'Contact endpoint not found. Check backend URL configuration.'
+            : 'Could not send message. Please try again.';
+        setStatus({ state: 'error', text: data.detail || fallbackMsg });
         return;
       }
       setForm(INITIAL_FORM);
       playSuccessChime();
       setStatus({ state: 'success', text: data.message || 'Sent!' });
     } catch {
-      setStatus({ state: 'error', text: 'Backend unreachable. Start FastAPI via start.bat.' });
+      setStatus({
+        state: 'error',
+        text: import.meta.env.PROD
+          ? 'Could not reach the contact server. Please try again shortly.'
+          : 'Backend unreachable. Start FastAPI via start.bat.',
+      });
     }
   };
 
