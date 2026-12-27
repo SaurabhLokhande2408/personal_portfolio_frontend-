@@ -119,6 +119,8 @@ export function LoadingScreen({ reducedMotion }) {
                 <img
                   src="/images/saurabh.dev.jpeg"
                   alt={personal.fullName}
+                  fetchPriority="high"
+                  decoding="sync"
                   className="h-full w-full object-cover object-top"
                 />
               </div>

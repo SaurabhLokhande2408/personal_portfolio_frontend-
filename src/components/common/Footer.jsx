@@ -41,6 +41,8 @@ export function Footer() {
                 <img
                   src="/images/saurabh.dev.jpeg"
                   alt={personal.fullName}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover object-top"
                 />
               </span>

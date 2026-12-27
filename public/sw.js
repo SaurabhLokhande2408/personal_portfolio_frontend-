@@ -1,7 +1,8 @@
 /* KAIZEN Portfolio Service Worker — instant repeat visits & slow-network resilience */
-const CACHE_NAME = 'kaizen-portfolio-v1';
+const CACHE_NAME = 'kaizen-portfolio-v2';
 const STATIC_ASSETS = [
   '/',
+  '/images/saurabh.dev.jpeg',
   '/ironman-cursor.png',
   '/ironman-cursor-fire.png',
   '/ironman-cursor.svg',
@@ -58,8 +59,12 @@ self.addEventListener('fetch', (event) => {
   // Only handle same-origin requests beyond fonts
   if (url.origin !== self.location.origin) return;
 
-  // Cache-first for Vite content-hashed immutable assets
-  if (url.pathname.startsWith('/assets/') || url.pathname.includes('ironman-cursor')) {
+  // Cache-first for Vite content-hashed immutable assets, portrait images, and cursors
+  if (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname.startsWith('/images/') ||
+    url.pathname.includes('ironman-cursor')
+  ) {
     event.respondWith(
       caches.match(req).then(
         (cached) =>

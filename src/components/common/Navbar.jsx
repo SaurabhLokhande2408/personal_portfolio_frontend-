@@ -384,6 +384,7 @@ export function Navbar() {
             <img
               src="/images/saurabh.dev.jpeg"
               alt={personal.fullName}
+              decoding="async"
               className="h-full w-full object-cover object-top"
             />
           </span>

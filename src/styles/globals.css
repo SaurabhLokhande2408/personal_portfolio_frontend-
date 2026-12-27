@@ -157,35 +157,35 @@ a {
   color: #1A1815;
 }
 
-/* Heavily frosted glassmorphism navbar — keeps glass sheen while cleanly masking scrolled content */
+/* True frosted glassmorphism navbar — translucent blur lets worlds bleed through with a crisp specular sheen */
 .glass-navbar {
   background: linear-gradient(
     180deg,
-    rgba(255, 253, 249, 0.9) 0%,
-    rgba(248, 245, 239, 0.84) 100%
+    rgba(255, 253, 249, 0.44) 0%,
+    rgba(248, 245, 239, 0.28) 100%
   );
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  border-bottom: 1.5px solid rgba(36, 35, 33, 0.14);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border-bottom: 1px solid rgba(36, 35, 33, 0.12);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
-    0 10px 30px -16px rgba(36, 35, 33, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.32),
+    0 12px 34px -18px rgba(36, 35, 33, 0.24);
 }
 
 .dark .glass-navbar {
   background: linear-gradient(
     180deg,
-    rgba(24, 22, 19, 0.9) 0%,
-    rgba(16, 15, 13, 0.85) 100%
+    rgba(24, 22, 19, 0.48) 0%,
+    rgba(16, 15, 13, 0.32) 100%
   );
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
-  border-bottom: 1.5px solid rgba(246, 242, 234, 0.14);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border-bottom: 1px solid rgba(246, 242, 234, 0.14);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
-    0 12px 32px -16px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 14px 36px -18px rgba(0, 0, 0, 0.72);
 }
 
 /* Solid light sketchbook paper backing inside SVG diagram plates in dark mode */
@@ -619,16 +619,8 @@ select {
   border-color: transparent !important;
 }
 
-/* Lighter GPU footprint when browser reports slow / Save-Data network */
-.save-data .glass-navbar {
-  background: rgba(255, 253, 249, 0.97);
-}
-.dark .save-data .glass-navbar,
-.save-data.dark .glass-navbar {
-  background: rgba(18, 16, 13, 0.97);
-}
-.save-data .glass-navbar,
-.save-data [class*="backdrop-blur"] {
+/* Lighter GPU footprint on secondary blurs when browser reports slow / Save-Data network (keep glass navbar translucent!) */
+.save-data [class*="backdrop-blur"]:not(.glass-navbar) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
