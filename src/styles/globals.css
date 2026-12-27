@@ -1,0 +1,648 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light mode — warm illustrated paper sketchbook */
+  --c-ivory: 248 245 239;       /* #F8F5EF */
+  --c-paper: 255 253 249;       /* #FFFDF9 */
+  --c-linen: 241 236 226;       /* #F1ECE2 */
+  --c-ink: 36 35 33;            /* #242321 */
+  --c-charcoal: 69 65 61;       /* #45413D */
+  --c-muted: 110 104 96;        /* #6E6860 */
+  --c-terracotta: 166 94 79;    /* #A65E4F */
+  --c-brown: 121 85 72;         /* #795548 */
+  --c-sage: 137 148 125;        /* #89947D */
+  --c-mustard: 214 179 106;     /* #D6B36A */
+  --c-shadow: 36 35 33;
+  --dot-color: rgba(36, 35, 33, 0.085);
+}
+
+.dark {
+  /* Dark mode — high-contrast midnight ink sketchbook */
+  --c-ivory: 16 15 13;          /* #100F0D */
+  --c-paper: 26 24 21;          /* #1A1815 */
+  --c-linen: 36 33 29;          /* #24211D */
+  --c-ink: 246 242 234;         /* #F6F2EA crisp ivory */
+  --c-charcoal: 218 211 200;    /* #DAD3C8 high contrast */
+  --c-muted: 178 170 158;       /* #B2AA9E readable secondary */
+  --c-terracotta: 224 132 112;  /* #E08470 warm coral-terracotta */
+  --c-brown: 224 188 148;       /* #E0BC94 warm sand */
+  --c-sage: 162 184 146;        /* #A2B892 crisp sage */
+  --c-mustard: 228 190 104;     /* #E4BE68 warm gold */
+  --c-shadow: 0 0 0;
+  --dot-color: rgba(246, 242, 234, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: rgb(var(--c-ivory));
+  color: rgb(var(--c-ink));
+  overflow-x: clip;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: rgb(var(--c-ivory));
+  color: rgb(var(--c-ink));
+  overflow-x: clip;
+  min-height: 100vh;
+  background-image: radial-gradient(var(--dot-color) 0.75px, transparent 0.75px);
+  background-size: 24px 24px;
+}
+
+/* Layered paper-cut card with honest ink outline & soft elevation */
+.paper-card {
+  background-color: rgb(var(--c-paper));
+  border: 2px solid rgb(var(--c-ink));
+  border-radius: 20px 24px 18px 22px / 18px 20px 24px 20px;
+  box-shadow: 5px 5px 0px rgb(var(--c-shadow)), 0 24px 46px -26px rgba(0, 0, 0, 0.34);
+  transition: box-shadow 220ms ease, transform 220ms ease, background-color 150ms ease;
+}
+
+.paper-card:hover {
+  box-shadow: 7px 7px 0px rgb(var(--c-shadow)), 0 32px 54px -24px rgba(0, 0, 0, 0.42);
+}
+
+.paper-card-soft {
+  background-color: rgb(var(--c-paper));
+  border: 1.75px solid rgb(var(--c-ink));
+  border-radius: 18px 22px 19px 15px / 19px 15px 22px 18px;
+  box-shadow: 3.5px 3.5px 0px rgba(var(--c-shadow), 0.24), 0 14px 28px -22px rgba(0, 0, 0, 0.28);
+}
+
+/* Subtle masking-tape accent */
+.tape-strip {
+  position: absolute;
+  width: 72px;
+  height: 20px;
+  background: rgba(var(--c-mustard), 0.42);
+  border: 1px solid rgba(var(--c-ink), 0.18);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.highlight-mustard {
+  background-image: linear-gradient(transparent 58%, rgba(var(--c-mustard), 0.48) 58%, rgba(var(--c-mustard), 0.48) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+
+.highlight-sage {
+  background-image: linear-gradient(transparent 58%, rgba(var(--c-sage), 0.35) 58%, rgba(var(--c-sage), 0.35) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+
+.highlight-terracotta {
+  background-image: linear-gradient(transparent 60%, rgba(var(--c-terracotta), 0.32) 60%, rgba(var(--c-terracotta), 0.32) 92%, transparent 92%);
+  padding: 0 0.1em;
+}
+
+.chapter-shell {
+  @apply relative mx-auto w-full max-w-[1480px] px-4 sm:px-8 md:pr-14 lg:px-12 lg:pr-16 xl:px-16 py-12 sm:py-20 lg:py-24;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* Hide native vertical scrollbar on md+ so the Spider-Man web rail IS the scrollbar */
+@media (min-width: 768px) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--c-linen));
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-terracotta));
+  border-radius: 999px;
+}
+
+:focus-visible {
+  outline: 2.5px dashed rgb(var(--c-terracotta));
+  outline-offset: 3px;
+}
+
+/* Clean typography boost in dark mode */
+.dark body {
+  letter-spacing: 0.008em;
+}
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4 {
+  letter-spacing: -0.018em;
+}
+
+/* Keep crisp contrast on filled warm mustard / sage surfaces in dark mode */
+.dark .bg-mustard\/90,
+.dark .bg-mustard\/80,
+.dark .bg-mustard\/75,
+.dark .bg-mustard\/70,
+.dark .bg-mustard\/65,
+.dark .bg-mustard\/60,
+.dark .bg-mustard {
+  color: #1A1815;
+}
+
+/* Heavily frosted glassmorphism navbar — keeps glass sheen while cleanly masking scrolled content */
+.glass-navbar {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 249, 0.9) 0%,
+    rgba(248, 245, 239, 0.84) 100%
+  );
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-bottom: 1.5px solid rgba(36, 35, 33, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 10px 30px -16px rgba(36, 35, 33, 0.22);
+}
+
+.dark .glass-navbar {
+  background: linear-gradient(
+    180deg,
+    rgba(24, 22, 19, 0.9) 0%,
+    rgba(16, 15, 13, 0.85) 100%
+  );
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border-bottom: 1.5px solid rgba(246, 242, 234, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 12px 32px -16px rgba(0, 0, 0, 0.72);
+}
+
+/* Solid light sketchbook paper backing inside SVG diagram plates in dark mode */
+.sketch-plate {
+  background-color: #F8F5EF;
+  color: #242321;
+}
+
+/* Continuous ambient illustration animations */
+@keyframes sketchFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-9px) rotate(1.6deg);
+  }
+}
+
+.animate-sketch-float {
+  animation: sketchFloat 4.8s ease-in-out infinite;
+}
+
+@keyframes gentleBob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 3.6s ease-in-out infinite;
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(2px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-13px);
+    opacity: 0.1;
+  }
+}
+
+.animate-steam {
+  animation: steamRise 2.8s ease-in-out infinite;
+}
+
+.animate-steam-delay {
+  animation: steamRise 3.1s ease-in-out 0.9s infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+
+.animate-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spinSlow 24s linear infinite;
+}
+
+/* === LIVING HERO CHARACTER ANIMATIONS === */
+@keyframes devHeadBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  25% {
+    transform: translateY(2.2px) rotate(1.1deg);
+  }
+  50% {
+    transform: translateY(-0.6px) rotate(-0.4deg);
+  }
+  75% {
+    transform: translateY(2px) rotate(0.9deg);
+  }
+}
+
+.animate-dev-head {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: devHeadBob 2.6s ease-in-out infinite;
+}
+
+@keyframes devBreathe {
+  0%, 100% {
+    transform: scaleY(1) translateY(0);
+  }
+  50% {
+    transform: scaleY(1.018) translateY(-1.2px);
+  }
+}
+
+.animate-dev-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: devBreathe 3.2s ease-in-out infinite;
+}
+
+@keyframes eyeBlink {
+  0%, 42%, 46%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  44%, 94% {
+    transform: scaleY(0.12);
+  }
+}
+
+.animate-eye-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeBlink 4.8s ease-in-out infinite;
+}
+
+@keyframes handTypeLeft {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25% { transform: translateY(-3.5px) rotate(-3deg); }
+  50% { transform: translateY(0.5px) rotate(0deg); }
+  75% { transform: translateY(-2.2px) rotate(2deg); }
+}
+
+@keyframes handTypeRight {
+  0%, 100% { transform: translateY(-2.5px) rotate(2deg); }
+  25% { transform: translateY(0.5px) rotate(0deg); }
+  50% { transform: translateY(-3.8px) rotate(-3deg); }
+  75% { transform: translateY(0px) rotate(0deg); }
+}
+
+.animate-hand-left {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: handTypeLeft 0.72s ease-in-out infinite;
+}
+
+.animate-hand-right {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: handTypeRight 0.64s ease-in-out infinite;
+}
+
+@keyframes plantSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.6deg); }
+}
+
+.animate-plant-sway {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: plantSway 4.2s ease-in-out infinite;
+}
+
+@keyframes codeParticleRise {
+  0% {
+    transform: translateY(10px) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-36px) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+.animate-code-rise-1 {
+  animation: codeParticleRise 4.2s ease-in-out infinite;
+}
+
+.animate-code-rise-2 {
+  animation: codeParticleRise 4.8s ease-in-out 1.4s infinite;
+}
+
+.animate-code-rise-3 {
+  animation: codeParticleRise 5.2s ease-in-out 2.6s infinite;
+}
+
+@keyframes screenPulse {
+  0%, 100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+.animate-screen-pulse {
+  animation: screenPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes noteSwing {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(-3deg); }
+}
+
+.animate-note-swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: noteSwing 3.8s ease-in-out infinite;
+}
+
+/* Smooth infinite CSS marquee */
+@keyframes marqueeLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLoop 26s linear infinite;
+}
+
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLoop 30s linear infinite reverse;
+}
+
+.marquee-wrap:hover .animate-marquee,
+.marquee-wrap:hover .animate-marquee-reverse {
+  animation-play-state: paused;
+}
+
+@keyframes drawDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.animate-draw-dash {
+  stroke-dasharray: 5 7;
+  animation: drawDash 1.9s linear infinite;
+}
+
+/* Silky GPU-only Venom symbiote wave keyframes (no laggy animated SVG filters) */
+@keyframes venomWaveGrow {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-14deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1) rotate(10deg);
+  }
+}
+
+@keyframes venomWaveTrail {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(12deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.06) rotate(-6deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes venomDissolve {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.venom-wave-main {
+  will-change: transform;
+  animation: venomWaveGrow 1.05s cubic-bezier(0.22, 0.72, 0.24, 1) forwards;
+}
+
+.venom-wave-trail {
+  will-change: transform, opacity;
+  animation: venomWaveTrail 1.12s cubic-bezier(0.22, 0.72, 0.24, 1) 0.08s forwards;
+}
+
+.venom-overlay-exit {
+  will-change: opacity;
+  animation: venomDissolve 0.52s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Guaranteed 32x32 Iron Man gauntlet cursor (normal + tilted recoil firing pose) */
+html,
+body,
+a,
+button,
+[role="button"],
+label,
+svg {
+  cursor: url('/ironman-cursor.png') 14 18, url('/ironman-cursor.svg') 14 18, auto !important;
+}
+html.ironman-firing,
+html.ironman-firing body,
+html.ironman-firing a,
+html.ironman-firing button,
+html.ironman-firing [role="button"],
+html.ironman-firing label,
+html.ironman-firing svg {
+  cursor: url('/ironman-cursor-fire.png') 14 18, url('/ironman-cursor.png') 14 18, auto !important;
+}
+input,
+textarea,
+select {
+  cursor: text !important;
+}
+
+/* Custom Iron Man plasma repulsor burst animations */
+@keyframes repulsorRing {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@keyframes repulsorRingOuter {
+  0% {
+    transform: scale(0.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.8);
+    opacity: 0;
+  }
+}
+
+@keyframes repulsorCore {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes repulsorBolt {
+  0% {
+    transform: rotate(var(--spark-angle, 0deg)) translateX(4px) scaleX(0.5);
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(var(--spark-angle, 0deg)) translateX(var(--bolt-dist, 130px)) scaleX(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes repulsorEmber {
+  0% {
+    transform: rotate(var(--spark-angle, 0deg)) translateX(6px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--spark-angle, 0deg)) translateX(var(--ember-dist, 175px)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.repulsor-ring {
+  animation: repulsorRing 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.repulsor-ring-outer {
+  animation: repulsorRingOuter 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.repulsor-core {
+  animation: repulsorCore 0.36s ease-out forwards;
+}
+
+.repulsor-bolt {
+  transform-origin: left center;
+  animation: repulsorBolt 0.52s cubic-bezier(0.12, 0.85, 0.25, 1) forwards;
+}
+
+.repulsor-ember {
+  transform-origin: center;
+  animation: repulsorEmber 0.66s cubic-bezier(0.12, 0.78, 0.25, 1) forwards;
+}
+
+/* Keep sections transparent so the full-viewport DimensionWorldCanvas gleams seamlessly behind them */
+[data-dimension] > section {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Lighter GPU footprint when browser reports slow / Save-Data network */
+.save-data .glass-navbar {
+  background: rgba(255, 253, 249, 0.97);
+}
+.dark .save-data .glass-navbar,
+.save-data.dark .glass-navbar {
+  background: rgba(18, 16, 13, 0.97);
+}
+.save-data .glass-navbar,
+.save-data [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
