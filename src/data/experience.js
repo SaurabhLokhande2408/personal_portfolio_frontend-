@@ -128,19 +128,31 @@ export const leadership = {
     time: '2:00 PM – 4:00 PM IST',
     mode: 'In-Person',
     location: 'Activity Hall, RMDSTIC, Warje, Pune 411058',
+    audience: 'FE & SE Engineering',
     guestSpeaker: 'Mr. Ameya Vaidya',
-    attendees: '100+ students filled the Activity Hall',
+    facultyCoordinator: 'Ms. Shreya Duvvada',
+    hod: 'Dr. Manisha Desai',
+    attendees: '100+ attendees',
+    registerBreakdown: '70 named register entries (62 FE · 8 SE)',
     description:
-      'Official inauguration of the AWS Student Builder Group at RMDSTIC, kicking off with a guest lecture on cloud fundamentals & real-world applications, interactive games, quiz, and student networking.',
+      'Official inauguration of the AWS Student Builder Group at RMDSTIC welcoming 100+ students — featuring a traditional lamp-lighting ceremony, Principal’s address, guest session on cloud fundamentals & real-world AWS applications, interactive games, quiz, and networking.',
     meetupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/events/317701212/',
     groupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/',
     highlights: [
-      'Official chapter inauguration & lamp-lighting',
-      'Guest lecture: cloud basics, AI, AWS vs other providers & AWS Builder Center',
-      'Interactive Q&A session with strong student curiosity',
-      '15-question cloud quiz (top 10 winners took home Red Bull cans + top 3 gifts)',
+      'Traditional lamp-lighting ceremony & Principal’s address',
+      'Guest lecture by Mr. Ameya Vaidya: cloud fundamentals, AWS & real-world apps',
+      '100+ reported attendees on ground (FE & SE Engineering)',
+      'Interactive games & cloud quiz — Red Bull for top 10, special gifts for top 3',
+      'AWS Builder Center introduction & team-led closing remarks',
+    ],
+    departments: [
+      { name: 'Technical', head: 'Vishal Thakur', count: 9 },
+      { name: 'Events & Ops', head: 'Labhansh Choudhary', count: 9 },
+      { name: 'Media', head: 'Parth Sune', count: 10 },
+      { name: 'Sponsorship & PR', head: 'Shantanu Holey', count: 4 },
+      { name: 'Documentation', head: 'Aish Pal', count: 2 },
     ],
   },
   communityNodes: [

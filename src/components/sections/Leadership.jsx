@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calendar, Clock, MapPin, Mic2 } from 'lucide-react';
+import { ArrowUpRight, Calendar, Clock, MapPin, Mic2, Users } from 'lucide-react';
 import { leadership } from '../../data/experience';
 import { SectionHeading } from '../common/SectionHeading';
 import { LeadershipIllustration } from '../illustrations/LeadershipIllustration';
@@ -75,6 +75,10 @@ export function Leadership() {
                     <Mic2 className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
                     {leadership.inauguration.guestSpeaker}
                   </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+                    {leadership.inauguration.attendees} · {leadership.inauguration.audience}
+                  </span>
                 </div>
 
                 <ul className="mt-3.5 space-y-1.5 border-t border-dashed border-ink/20 pt-3 text-xs text-charcoal">
@@ -109,6 +113,51 @@ export function Leadership() {
               </div>
             </div>
           </DepthLayer>
+        </div>
+
+        {/* Compact Inauguration Report Strip: Attendance + Faculty + 5 Student Departments */}
+        <div className="mt-8 paper-card-soft bg-linen/70 p-5 sm:p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-5 space-y-2">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta">
+                Event Report Snapshot
+              </p>
+              <p className="text-sm text-charcoal leading-relaxed">
+                Welcomed <strong className="text-ink">100+ reported attendees</strong> on ground
+                ({leadership.inauguration.registerBreakdown}) across{' '}
+                <strong className="text-ink">{leadership.inauguration.audience}</strong>.
+              </p>
+              <p className="font-mono text-[11px] text-muted leading-relaxed">
+                Faculty Coordinator: <span className="text-ink font-semibold">{leadership.inauguration.facultyCoordinator}</span>
+                <br />
+                Head of Department: <span className="text-ink font-semibold">{leadership.inauguration.hod}</span>
+              </p>
+            </div>
+
+            <div className="lg:col-span-7">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-brown mb-2.5">
+                Core Team &amp; 5 Departments Launched (Lead: Saurabh Lokhande)
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {leadership.inauguration.departments.map((dept) => (
+                  <div
+                    key={dept.name}
+                    className="rounded-xl border-[1.75px] border-ink/70 bg-paper px-3 py-2 shadow-[2px_2px_0_rgba(var(--c-shadow),0.14)]"
+                  >
+                    <p className="font-serif text-sm font-semibold text-ink leading-none">
+                      {dept.name}
+                      <span className="ml-1.5 font-mono text-[10px] text-terracotta">
+                        {dept.count}
+                      </span>
+                    </p>
+                    <p className="mt-1 font-mono text-[9.5px] text-muted">
+                      Head: {dept.head}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
