@@ -105,10 +105,16 @@ export const leadership = {
   role: 'AWS Student Builder Group Lead',
   disclaimer: 'Student community leadership role at RMDSTIC, Pune — not professional employment at AWS.',
   institution: 'Rasiklal M. Dhariwal Sinhgad Technical Institute (RMDSTIC), Pune',
+  groupUrl:
+    'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/',
+  facultyCoordinator: 'Ms. Shreya Duvvada',
+  hod: 'Dr. Manisha Desai',
+  summary:
+    'Leading the campus AWS Student Builder Group at RMDSTIC, Pune — building a student-driven cloud community, coordinating five functional departments, and running hands-on events, guest sessions, and campus collaborations.',
   highlights: [
     { label: 'WhatsApp Community', value: '350+', detail: 'Student members engaged' },
-    { label: 'Inauguration Attendees', value: '100+', detail: 'Reported at launch event' },
-    { label: 'Team Structure', value: 'Multi-Team', detail: 'Core & functional student teams' },
+    { label: 'Launch Turnout', value: '100+', detail: 'Reported attendees on ground' },
+    { label: 'Departments', value: '5', detail: 'Core & functional student teams' },
     { label: 'Collaborations', value: 'Campus', detail: 'Including Hult Prize coordination' },
   ],
   responsibilities: [
@@ -120,6 +126,41 @@ export const leadership = {
     'Collaborating with other student organizations (including Hult Prize)',
     'Community communication and promotion',
   ],
+  departments: [
+    { name: 'Technical', head: 'Vishal Thakur', count: 9 },
+    { name: 'Events & Ops', head: 'Labhansh Choudhary', count: 9 },
+    { name: 'Media', head: 'Parth Sune', count: 10 },
+    { name: 'Sponsorship & PR', head: 'Shantanu Holey', count: 4 },
+    { name: 'Documentation', head: 'Aish Pal', count: 2 },
+  ],
+  // Expandable event log: append new event objects here as more events happen.
+  events: [
+    {
+      id: 'getting-started-with-cloud',
+      code: 'EV-01',
+      tag: 'Official Inauguration',
+      title: 'Getting Started with Cloud',
+      date: '9 December',
+      time: '2:00 PM – 4:00 PM IST',
+      mode: 'In-Person',
+      location: 'Activity Hall, RMDSTIC, Warje, Pune',
+      speaker: 'Mr. Ameya Vaidya',
+      attendees: '100+ attendees',
+      registerNote: '70 named entries recorded in attendance registers',
+      summary:
+        'Official inauguration of the AWS Student Builder Group at RMDSTIC — opening with a traditional lamp-lighting ceremony, Principal’s address, guest session on cloud fundamentals & real-world AWS applications, interactive games, quiz, and networking.',
+      highlights: [
+        'Traditional lamp-lighting ceremony & Principal’s address',
+        'Guest lecture by Mr. Ameya Vaidya: cloud fundamentals, AWS & real-world apps',
+        '100+ reported attendees on ground',
+        'Interactive games & cloud quiz — Red Bull for top 10, special gifts for top 3',
+        'AWS Builder Center introduction & team-led closing remarks',
+      ],
+      meetupUrl:
+        'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/events/317701212/',
+      accent: '#A65E4F',
+    },
+  ],
   inauguration: {
     event: 'Getting Started with Cloud',
     subtitle: 'Official AWS Student Builder Group Inauguration (@aws.sbg.rmdssoe)',
@@ -127,44 +168,13 @@ export const leadership = {
     date: '9 December',
     time: '2:00 PM – 4:00 PM IST',
     mode: 'In-Person',
-    location: 'Activity Hall, RMDSTIC, Warje, Pune 411058',
+    location: 'Activity Hall, RMDSTIC, Warje, Pune',
     guestSpeaker: 'Mr. Ameya Vaidya',
-    facultyCoordinator: 'Ms. Shreya Duvvada',
-    hod: 'Dr. Manisha Desai',
     attendees: '100+ attendees',
-    registerBreakdown: '70 named entries recorded in attendance registers',
-    description:
-      'Official inauguration of the AWS Student Builder Group at RMDSTIC welcoming 100+ students — featuring a traditional lamp-lighting ceremony, Principal’s address, guest session on cloud fundamentals & real-world AWS applications, interactive games, quiz, and networking.',
     meetupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/events/317701212/',
     groupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/',
-    photos: [
-      {
-        url: 'https://secure-content.meetupstatic.com/images/classic-events/537419400/676x380.jpg',
-        alt: 'Getting Started with Cloud — AWS Student Builder Group RMDSTIC Meetup event banner',
-        caption: 'Official Meetup Event · Getting Started with Cloud',
-      },
-      {
-        url: 'https://secure.meetupstatic.com/photos/event/c/7/a/5/highres_536211109.jpeg',
-        alt: 'AWS Student Builder Group at RMDSTIC community photo on Meetup',
-        caption: 'AWS SBG · RMDSTIC Community on Meetup',
-      },
-    ],
-    highlights: [
-      'Traditional lamp-lighting ceremony & Principal’s address',
-      'Guest lecture by Mr. Ameya Vaidya: cloud fundamentals, AWS & real-world apps',
-      '100+ reported attendees on ground',
-      'Interactive games & cloud quiz — Red Bull for top 10, special gifts for top 3',
-      'AWS Builder Center introduction & team-led closing remarks',
-    ],
-    departments: [
-      { name: 'Technical', head: 'Vishal Thakur', count: 9 },
-      { name: 'Events & Ops', head: 'Labhansh Choudhary', count: 9 },
-      { name: 'Media', head: 'Parth Sune', count: 10 },
-      { name: 'Sponsorship & PR', head: 'Shantanu Holey', count: 4 },
-      { name: 'Documentation', head: 'Aish Pal', count: 2 },
-    ],
   },
   communityNodes: [
     { id: 'lead', label: 'AWS SBG Lead', x: 50, y: 48, group: 'core', r: 22 },
