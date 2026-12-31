@@ -77,7 +77,7 @@ export function Leadership() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
-                    {leadership.inauguration.attendees} · {leadership.inauguration.audience}
+                    {leadership.inauguration.attendees}
                   </span>
                 </div>
 
@@ -124,8 +124,7 @@ export function Leadership() {
               </p>
               <p className="text-sm text-charcoal leading-relaxed">
                 Welcomed <strong className="text-ink">100+ reported attendees</strong> on ground
-                ({leadership.inauguration.registerBreakdown}) across{' '}
-                <strong className="text-ink">{leadership.inauguration.audience}</strong>.
+                ({leadership.inauguration.registerBreakdown}).
               </p>
               <p className="font-mono text-[11px] text-muted leading-relaxed">
                 Faculty Coordinator: <span className="text-ink font-semibold">{leadership.inauguration.facultyCoordinator}</span>
@@ -159,6 +158,41 @@ export function Leadership() {
             </div>
           </div>
         </div>
+
+        {/* Meetup Event Images Gallery */}
+        {leadership.inauguration.photos?.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-12 gap-5">
+            {leadership.inauguration.photos.map((photo, idx) => (
+              <a
+                key={photo.url}
+                href={idx === 0 ? leadership.inauguration.meetupUrl : leadership.inauguration.groupUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`group paper-card-soft overflow-hidden bg-paper transition hover:-translate-y-1 hover:shadow-ink ${
+                  idx === 0 ? 'md:col-span-8' : 'md:col-span-4'
+                }`}
+              >
+                <div className="aspect-[16/9] md:h-60 md:aspect-auto w-full overflow-hidden bg-linen border-b-[1.75px] border-ink/20">
+                  <img
+                    src={photo.url}
+                    alt={photo.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-4 py-3">
+                  <span className="font-mono text-[10.5px] font-semibold text-ink">
+                    {photo.caption}
+                  </span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 shrink-0 text-terracotta transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

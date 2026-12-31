@@ -124,26 +124,37 @@ export const leadership = {
     event: 'Getting Started with Cloud',
     subtitle: 'Official AWS Student Builder Group Inauguration (@aws.sbg.rmdssoe)',
     organizer: 'AWS SBG at Rasiklal M Dhariwal Sinhgad Technical Inst Campus',
-    date: '9 December 2026',
+    date: '9 December',
     time: '2:00 PM – 4:00 PM IST',
     mode: 'In-Person',
     location: 'Activity Hall, RMDSTIC, Warje, Pune 411058',
-    audience: 'FE & SE Engineering',
     guestSpeaker: 'Mr. Ameya Vaidya',
     facultyCoordinator: 'Ms. Shreya Duvvada',
     hod: 'Dr. Manisha Desai',
     attendees: '100+ attendees',
-    registerBreakdown: '70 named register entries (62 FE · 8 SE)',
+    registerBreakdown: '70 named entries recorded in attendance registers',
     description:
       'Official inauguration of the AWS Student Builder Group at RMDSTIC welcoming 100+ students — featuring a traditional lamp-lighting ceremony, Principal’s address, guest session on cloud fundamentals & real-world AWS applications, interactive games, quiz, and networking.',
     meetupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/events/317701212/',
     groupUrl:
       'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/',
+    photos: [
+      {
+        url: 'https://secure-content.meetupstatic.com/images/classic-events/537419400/676x380.jpg',
+        alt: 'Getting Started with Cloud — AWS Student Builder Group RMDSTIC Meetup event banner',
+        caption: 'Official Meetup Event · Getting Started with Cloud',
+      },
+      {
+        url: 'https://secure.meetupstatic.com/photos/event/c/7/a/5/highres_536211109.jpeg',
+        alt: 'AWS Student Builder Group at RMDSTIC community photo on Meetup',
+        caption: 'AWS SBG · RMDSTIC Community on Meetup',
+      },
+    ],
     highlights: [
       'Traditional lamp-lighting ceremony & Principal’s address',
       'Guest lecture by Mr. Ameya Vaidya: cloud fundamentals, AWS & real-world apps',
-      '100+ reported attendees on ground (FE & SE Engineering)',
+      '100+ reported attendees on ground',
       'Interactive games & cloud quiz — Red Bull for top 10, special gifts for top 3',
       'AWS Builder Center introduction & team-led closing remarks',
     ],
