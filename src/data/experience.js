@@ -123,10 +123,19 @@ export const leadership = {
   inauguration: {
     event: 'Getting Started with Cloud',
     subtitle: 'Official AWS Student Builder Group Inauguration (@aws.sbg.rmdssoe)',
+    organizer: 'AWS SBG at Rasiklal M Dhariwal Sinhgad Technical Inst Campus',
     date: '9 December 2026',
-    location: 'Activity Hall, RMDSTIC, Pune',
+    time: '2:00 PM – 4:00 PM IST',
+    mode: 'In-Person',
+    location: 'Activity Hall, RMDSTIC, Warje, Pune 411058',
     guestSpeaker: 'Mr. Ameya Vaidya',
     attendees: '100+ students filled the Activity Hall',
+    description:
+      'Official inauguration of the AWS Student Builder Group at RMDSTIC, kicking off with a guest lecture on cloud fundamentals & real-world applications, interactive games, quiz, and student networking.',
+    meetupUrl:
+      'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/events/317701212/',
+    groupUrl:
+      'https://www.meetup.com/aws-sbg-at-rasiklal-m-dhariwal-sinhgad-technical-inst-campus/',
     highlights: [
       'Official chapter inauguration & lamp-lighting',
       'Guest lecture: cloud basics, AI, AWS vs other providers & AWS Builder Center',
