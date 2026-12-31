@@ -21,6 +21,7 @@ const NAV_ITEMS = [
 const TRACKED_TARGETS = [
   { id: 'hero', sections: ['hero'] },
   ...NAV_ITEMS,
+  { id: 'contact', sections: ['contact'] },
 ];
 
 const MOBILE_CHAPTERS = [
@@ -85,18 +86,37 @@ export function Navbar() {
   const brandSubRef = useRef(null);
   const brandBadgeRef = useRef(null);
   const btnRefs = useRef([]);
+  const sfxBtnRef = useRef(null);
+  const themeBtnRef = useRef(null);
+  const contactBtnRef = useRef(null);
   const slimeLayerRef = useRef(null);
   const blobRefs = useRef([]); // [lead, bridge1, mid, bridge2, tail]
+  const tendrilRefs = useRef([]); // [base, mid, tip] gooey splash shooting to SFX / Theme
+  const fireTendrilRef = useRef(() => {});
+  const lockContactRef = useRef(() => {});
 
   const toggleSfx = () => {
     const next = !sfxOn;
     setSfxOn(next);
     setSfxEnabled(next);
     if (next) playClickPop();
+    fireTendrilRef.current('sfx');
   };
 
   useEffect(() => {
-    let targetRects = []; // index 0 = brand, indices 1..8 = nav buttons
+    let targetRects = []; // index 0 = brand, indices 1..8 = nav buttons, index 9 = Contact button
+    let actionRects = { sfx: null, theme: null, contact: null };
+
+    const measureRect = (el, base, padX = 0, padY = 0) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return null;
+      return {
+        x: r.left - base.left - padX,
+        w: r.width + padX * 2,
+        h: r.height + padY * 2,
+      };
+    };
 
     const measureTargets = () => {
       const nav = navRef.current;
@@ -105,32 +125,27 @@ export function Navbar() {
 
       const rects = [];
       // Target 0: Brand link ("SL + Saurabh Lokhande") with comfy padding
-      if (brandRef.current) {
-        const br = brandRef.current.getBoundingClientRect();
-        rects.push({
-          x: br.left - base.left - 8,
-          w: br.width + 16,
-          h: br.height + 10,
-          isBrand: true,
-        });
-      } else {
-        rects.push({ x: 0, w: 180, h: 46, isBrand: true });
-      }
+      const br = measureRect(brandRef.current, base, 8, 5);
+      rects.push(br ? { ...br, isBrand: true } : { x: 0, w: 180, h: 46, isBrand: true });
 
       // Targets 1..8: Nav buttons
       btnRefs.current.forEach((btn) => {
-        if (!btn) {
-          rects.push({ x: 0, w: 68, h: 34, isBrand: false });
-          return;
-        }
-        const r = btn.getBoundingClientRect();
-        rects.push({
-          x: r.left - base.left,
-          w: r.width,
-          h: r.height,
-          isBrand: false,
-        });
+        const r = measureRect(btn, base, 0, 0);
+        rects.push(r ? { ...r, isBrand: false } : { x: 0, w: 68, h: 34, isBrand: false });
       });
+
+      // Measure action buttons (SFX, Theme, Contact)
+      const sfxR = measureRect(sfxBtnRef.current, base, 4, 4);
+      const themeR = measureRect(themeBtnRef.current, base, 4, 4);
+      const contactR = measureRect(contactBtnRef.current, base, 6, 5);
+      actionRects = { sfx: sfxR, theme: themeR, contact: contactR };
+
+      // Target 9: Contact button (so the entire slime wraps Contact when on #contact!)
+      rects.push(
+        contactR
+          ? { ...contactR, isBrand: false, isContact: true }
+          : rects[rects.length - 1]
+      );
 
       targetRects = rects;
     };
@@ -150,12 +165,56 @@ export function Navbar() {
       { x: 0, w: 180, h: 46, vx: 0, vw: 0, vh: 0, k: 0.013, d: 0.84, baseScaleY: 0.96 },  // sticky tail
     ];
 
+    // 3-node elastic slime tendril that shoots a small droplet to SFX / Theme buttons
+    const tendril = {
+      active: false,
+      targetKey: null, // 'sfx' | 'theme'
+      startTime: 0,
+      holdMs: 420,
+      totalMs: 920,
+      nodes: [
+        { cx: 0, w: 28, h: 20, vcx: 0, vw: 0, vh: 0, k: 0.14, d: 0.72 }, // base near main pill
+        { cx: 0, w: 22, h: 14, vcx: 0, vw: 0, vh: 0, k: 0.12, d: 0.74 }, // stretchy filament bridge
+        { cx: 0, w: 42, h: 42, vcx: 0, vw: 0, vh: 0, k: 0.17, d: 0.70 }, // droplet hugging button
+      ],
+    };
+
     let targetX = targetRects[0]?.x ?? 0;
     let targetW = targetRects[0]?.w ?? 180;
     let targetH = targetRects[0]?.h ?? 46;
+    let contactLockUntil = 0;
     let initialized = false;
     let lastActiveId = 'hero';
     let rafId = null;
+
+    fireTendrilRef.current = (key) => {
+      if (reduced || window.innerWidth < 1024) return;
+      measureTargets();
+      if (!actionRects[key]) return;
+      const originX = nodes[0].x + nodes[0].w * 0.5;
+      if (!tendril.active) {
+        tendril.nodes.forEach((tn) => {
+          tn.cx = originX;
+          tn.vcx = 0;
+          tn.w = 24;
+          tn.h = 18;
+        });
+      }
+      tendril.active = true;
+      tendril.targetKey = key;
+      tendril.startTime = performance.now();
+    };
+
+    lockContactRef.current = () => {
+      measureTargets();
+      contactLockUntil = performance.now() + 1400;
+      const ct = targetRects[targetRects.length - 1];
+      if (ct) {
+        targetX = ct.x;
+        targetW = ct.w;
+        targetH = ct.h;
+      }
+    };
 
     const getTargetForProgress = (p) => {
       if (!targetRects.length) return { x: 0, w: 180, h: 46 };
@@ -173,7 +232,13 @@ export function Navbar() {
     };
 
     const updateTargetFromScroll = () => {
-      const { progress, activeIdx } = computeScrollNavProgress();
+      // Snap detection for the very bottom of the page so Contact lights up reliably
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+      const raw = computeScrollNavProgress();
+      const progress = nearBottom ? TRACKED_TARGETS.length - 1 : raw.progress;
+      const activeIdx = nearBottom ? TRACKED_TARGETS.length - 1 : raw.activeIdx;
+
       const nextId = TRACKED_TARGETS[activeIdx]?.id || 'hero';
       if (nextId !== lastActiveId) {
         lastActiveId = nextId;
@@ -181,10 +246,18 @@ export function Navbar() {
       }
 
       if (!targetRects.length || targetRects[1]?.w === 0) measureTargets();
-      const t = getTargetForProgress(progress);
-      targetX = t.x;
-      targetW = t.w;
-      targetH = t.h;
+
+      // If user clicked Contact, keep the entire slime targeting Contact during the smooth scroll
+      if (performance.now() < contactLockUntil && actionRects.contact) {
+        targetX = actionRects.contact.x;
+        targetW = actionRects.contact.w;
+        targetH = actionRects.contact.h;
+      } else {
+        const t = getTargetForProgress(progress);
+        targetX = t.x;
+        targetW = t.w;
+        targetH = t.h;
+      }
 
       if (!initialized && targetRects.length) {
         initialized = true;
@@ -196,11 +269,22 @@ export function Navbar() {
       }
     };
 
-    const step = () => {
+    const step = (now) => {
       // Only show slime on desktop where the nav bar is visible
       const isDesktop = window.innerWidth >= 1024;
       if (slimeLayerRef.current) {
         slimeLayerRef.current.style.opacity = isDesktop ? '1' : '0';
+      }
+
+      // Subtle elastic tug on the main slime when a tendril shoots toward SFX or Theme
+      let pullBiasX = 0;
+      if (tendril.active && isDesktop) {
+        const age = now - tendril.startTime;
+        const btnR = actionRects[tendril.targetKey];
+        if (btnR && age < tendril.holdMs) {
+          const dir = btnR.x + btnR.w * 0.5 > targetX + targetW * 0.5 ? 1 : -1;
+          pullBiasX = dir * 12;
+        }
       }
 
       if (reduced) {
@@ -215,7 +299,7 @@ export function Navbar() {
       } else {
         for (let i = 0; i < nodes.length; i += 1) {
           const n = nodes[i];
-          const pullX = i === 0 ? targetX : nodes[i - 1].x;
+          const pullX = i === 0 ? targetX + pullBiasX : nodes[i - 1].x;
           const pullW = i === 0 ? targetW : nodes[i - 1].w;
           const pullH = i === 0 ? targetH : nodes[i - 1].h;
 
@@ -249,6 +333,64 @@ export function Navbar() {
         el.style.transform = `translate3d(${n.x.toFixed(2)}px, -50%, 0) scaleY(${scaleY.toFixed(3)})`;
         el.style.width = `${Math.max(22, n.w).toFixed(2)}px`;
         el.style.height = `${hPx.toFixed(2)}px`;
+      }
+
+      // === Elastic Tendril Droplet shooting to SFX / Theme button ===
+      const mainCenterX = lead.x + lead.w * 0.5;
+      const mainEdgeRight = lead.x + lead.w - 10;
+      if (tendril.active && isDesktop && !reduced) {
+        const age = now - tendril.startTime;
+        const btnR = actionRects[tendril.targetKey];
+        const extending = Boolean(btnR) && age < tendril.holdMs;
+
+        const destCx = extending ? btnR.x + btnR.w * 0.5 : mainCenterX;
+        const destW = extending ? btnR.w + 2 : 18;
+        const destH = extending ? btnR.h + 2 : 16;
+
+        const anchorCx = extending ? Math.min(mainEdgeRight + 16, destCx - 16) : mainCenterX;
+        const midCx = extending ? (anchorCx + destCx) * 0.5 : mainCenterX;
+        const span = Math.abs(destCx - anchorCx);
+        const midScaleY = extending ? Math.max(0.32, 0.72 - span / 900) : 0.8;
+
+        const targets = [
+          { cx: anchorCx, w: extending ? 28 : 16, h: extending ? 20 : 14, sy: extending ? 0.68 : 0.7 },
+          { cx: midCx, w: extending ? Math.max(26, span * 0.42) : 14, h: extending ? 16 : 12, sy: midScaleY },
+          { cx: destCx, w: destW, h: destH, sy: 1 },
+        ];
+
+        for (let i = 0; i < 3; i += 1) {
+          const tn = tendril.nodes[i];
+          const tg = targets[i];
+          tn.vcx = (tn.vcx + (tg.cx - tn.cx) * tn.k) * tn.d;
+          tn.vw = (tn.vw + (tg.w - tn.w) * tn.k) * tn.d;
+          tn.vh = (tn.vh + (tg.h - tn.h) * tn.k) * tn.d;
+          tn.cx += tn.vcx;
+          tn.w += tn.vw;
+          tn.h += tn.vh;
+
+          const el = tendrilRefs.current[i];
+          if (el) {
+            const left = tn.cx - tn.w * 0.5;
+            const fade = age > tendril.totalMs - 140 ? Math.max(0, (tendril.totalMs - age) / 140) : 1;
+            el.style.opacity = fade.toFixed(2);
+            el.style.transform = `translate3d(${left.toFixed(2)}px, -50%, 0) scaleY(${tg.sy.toFixed(3)})`;
+            el.style.width = `${Math.max(12, tn.w).toFixed(2)}px`;
+            el.style.height = `${Math.max(12, tn.h).toFixed(2)}px`;
+          }
+        }
+
+        if (age >= tendril.totalMs) {
+          tendril.active = false;
+          for (let i = 0; i < 3; i += 1) {
+            const el = tendrilRefs.current[i];
+            if (el) el.style.opacity = '0';
+          }
+        }
+      } else {
+        for (let i = 0; i < 3; i += 1) {
+          const el = tendrilRefs.current[i];
+          if (el) el.style.opacity = '0';
+        }
       }
 
       // Compute continuous submerged span for crisp color inversion (light & dark mode)
@@ -318,6 +460,9 @@ export function Navbar() {
   const jumpTo = (id) => {
     playNavTap();
     setMenuOpen(false);
+    if (id === 'contact') {
+      lockContactRef.current();
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -363,6 +508,17 @@ export function Navbar() {
               }}
               className="absolute left-0 top-1/2 rounded-full bg-ink will-change-transform origin-center"
               style={{ width: '180px', height: '46px' }}
+            />
+          ))}
+          {/* Elastic slime tendril blobs that shoot out to Volume & Theme buttons on click */}
+          {[0, 1, 2].map((idx) => (
+            <span
+              key={`tendril-${idx}`}
+              ref={(el) => {
+                tendrilRefs.current[idx] = el;
+              }}
+              className="absolute left-0 top-1/2 rounded-full bg-ink will-change-transform origin-center"
+              style={{ width: '24px', height: '18px', opacity: 0 }}
             />
           ))}
         </div>
@@ -424,6 +580,7 @@ export function Navbar() {
 
         <div className="relative z-10 flex items-center gap-2">
           <button
+            ref={sfxBtnRef}
             type="button"
             onClick={toggleSfx}
             aria-label={sfxOn ? 'Mute sound effects' : 'Enable sound effects'}
@@ -433,8 +590,15 @@ export function Navbar() {
           >
             {sfxOn ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4 text-muted" aria-hidden="true" />}
           </button>
-          <VenomToggle />
+          <span
+            ref={themeBtnRef}
+            onClickCapture={() => fireTendrilRef.current('theme')}
+            className="inline-flex"
+          >
+            <VenomToggle />
+          </span>
           <button
+            ref={contactBtnRef}
             type="button"
             onClick={() => jumpTo('contact')}
             className="hidden sm:inline-flex items-center rounded-full border-2 border-ink bg-terracotta px-4 py-1.5 text-sm font-medium text-paper shadow-ink-sm transition hover:-translate-y-0.5 hover:shadow-ink"
