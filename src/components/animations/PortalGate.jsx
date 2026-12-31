@@ -33,18 +33,6 @@ export function PortalGate({ variant, label, code, accent = '#A65E4F' }) {
       aria-hidden="true"
       className="relative z-10 w-full overflow-x-clip py-3 sm:py-5 select-none pointer-events-none"
     >
-      {/* Subtle chapter threshold caption */}
-      <div className="mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-12 xl:px-16 mb-1.5 flex items-center justify-between">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted/85">
-          {code} · {label}
-        </span>
-        <span className="h-[1px] flex-1 mx-4 border-b border-dashed border-ink/20" />
-        <span
-          className="h-2 w-2 rounded-full border border-ink/60"
-          style={{ backgroundColor: accent }}
-        />
-      </div>
-
       {/* === 1. Deckle Torn Paper Edge (Hero -> About) === */}
       {variant === 'paperfold' && (
         <div className="relative h-12 sm:h-16 w-full overflow-hidden">
