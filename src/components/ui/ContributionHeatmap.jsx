@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const PALETTES = {
   light: {
@@ -19,11 +19,14 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 /**
  * Official-palette contribution heatmap.
+ * Fits all 53 weeks cleanly on desktop (no right-edge cutoff of Dec/Jan!)
+ * and auto-scrolls to the latest (rightmost) weeks on narrow mobile viewports.
  * Accepts days: [{ date: 'YYYY-MM-DD', count: number, level: 0..4 }]
  * variant: 'github' | 'leetcode'
  */
 export function ContributionHeatmap({ days = [], unitLabel = 'contributions', variant = 'github' }) {
   const [hovered, setHovered] = useState(null);
+  const scrollRef = useRef(null);
   const [isDark, setIsDark] = useState(() =>
     typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
   );
@@ -58,11 +61,15 @@ export function ContributionHeatmap({ days = [], unitLabel = 'contributions', va
     let lastMonth = -1;
     let lastCol = -4;
     grouped.forEach((week, colIdx) => {
-      const sample = week.find(Boolean);
-      if (!sample) return;
+      // Check the last non-null day in the column so transition weeks (e.g. Dec 27 -> Jan 2)
+      // label the new month cleanly on the right side too.
+      const firstSample = week.find(Boolean);
+      const lastSample = [...week].reverse().find(Boolean);
+      if (!firstSample || !lastSample) return;
+      const sample = colIdx === grouped.length - 1 ? lastSample : firstSample;
       const m = new Date(`${sample.date}T00:00:00`).getMonth();
-      if (m !== lastMonth && colIdx - lastCol >= 3) {
-        labels.push({ colIdx, label: MONTHS[m] });
+      if (m !== lastMonth && (colIdx - lastCol >= 3 || colIdx === grouped.length - 1)) {
+        labels.push({ colIdx, label: MONTHS[m], alignRight: colIdx >= grouped.length - 2 });
         lastMonth = m;
         lastCol = colIdx;
       }
@@ -71,54 +78,68 @@ export function ContributionHeatmap({ days = [], unitLabel = 'contributions', va
     return { weeks: grouped, monthLabels: labels };
   }, [days]);
 
+  // Whenever the grid renders on smaller screens where horizontal scroll exists,
+  // default the scroll position to the FAR RIGHT so the latest months & today are always visible.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth;
+  }, [weeks.length]);
+
   if (!weeks.length) return null;
 
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto pb-1">
-        <div className="inline-flex flex-col gap-1 min-w-max">
-          {/* Month markers */}
-          <div className="flex gap-[2px] sm:gap-[2.5px] pl-0.5 h-4 relative">
-            {weeks.map((_, colIdx) => {
-              const hit = monthLabels.find((m) => m.colIdx === colIdx);
-              return (
-                <div key={colIdx} className="w-[9.5px] xl:w-[10px] relative">
-                  {hit && (
-                    <span className="absolute left-0 top-0 font-mono text-[9px] text-muted whitespace-nowrap">
-                      {hit.label}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Grid columns (weeks) */}
-          <div className="flex gap-[2px] sm:gap-[2.5px]">
-            {weeks.map((week, colIdx) => (
-              <div key={colIdx} className="flex flex-col gap-[2px] sm:gap-[2.5px]">
-                {Array.from({ length: 7 }, (_, rowIdx) => {
-                  const cell = week[rowIdx];
-                  if (!cell) {
-                    return <span key={rowIdx} className="h-[9.5px] w-[9.5px] xl:h-[10px] xl:w-[10px]" />;
-                  }
-                  const lvl = Math.min(4, Math.max(0, cell.level ?? (cell.count > 0 ? Math.min(4, Math.ceil(cell.count / 3)) : 0)));
-                  return (
-                    <button
-                      key={cell.date}
-                      type="button"
-                      onMouseEnter={() => setHovered(cell)}
-                      onFocus={() => setHovered(cell)}
-                      onMouseLeave={() => setHovered(null)}
-                      aria-label={`${cell.count} ${unitLabel} on ${cell.date}`}
-                      className="h-[9.5px] w-[9.5px] xl:h-[10px] xl:w-[10px] rounded-[2px] border border-black/[0.06] transition-transform hover:scale-125 hover:border-ink"
-                      style={{ backgroundColor: colors[lvl] }}
-                    />
-                  );
-                })}
+      <div ref={scrollRef} className="overflow-x-auto pb-1">
+        <div
+          className="grid gap-[2px] min-w-[460px] w-full"
+          style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}
+        >
+          {/* Month markers aligned exactly to each week column */}
+          {weeks.map((_, colIdx) => {
+            const hit = monthLabels.find((m) => m.colIdx === colIdx);
+            return (
+              <div key={`m-${colIdx}`} className="relative h-4">
+                {hit && (
+                  <span
+                    className={`absolute top-0 font-mono text-[8.5px] sm:text-[9px] text-muted whitespace-nowrap ${
+                      hit.alignRight ? 'right-0' : 'left-0'
+                    }`}
+                  >
+                    {hit.label}
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
+            );
+          })}
+
+          {/* Week columns — each square scales fluidly with aspect-square so all 53 weeks fit! */}
+          {weeks.map((week, colIdx) => (
+            <div key={`w-${colIdx}`} className="flex flex-col gap-[2px]">
+              {Array.from({ length: 7 }, (_, rowIdx) => {
+                const cell = week[rowIdx];
+                if (!cell) {
+                  return <span key={rowIdx} className="w-full aspect-square" />;
+                }
+                const lvl = Math.min(
+                  4,
+                  Math.max(0, cell.level ?? (cell.count > 0 ? Math.min(4, Math.ceil(cell.count / 3)) : 0))
+                );
+                return (
+                  <button
+                    key={cell.date}
+                    type="button"
+                    onMouseEnter={() => setHovered(cell)}
+                    onFocus={() => setHovered(cell)}
+                    onMouseLeave={() => setHovered(null)}
+                    aria-label={`${cell.count} ${unitLabel} on ${cell.date}`}
+                    className="w-full aspect-square rounded-[2px] border border-black/[0.06] transition-transform hover:scale-125 hover:border-ink"
+                    style={{ backgroundColor: colors[lvl] }}
+                  />
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 
