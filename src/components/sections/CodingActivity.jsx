@@ -35,6 +35,7 @@ export function CodingActivity() {
     status: codingProfiles.leetcodeUsername ? 'idle' : 'unconfigured',
     days: [],
     total: 0,
+    solved: null,
   });
 
   useEffect(() => {
@@ -68,41 +69,63 @@ export function CodingActivity() {
     if (!shouldFetch || !codingProfiles.leetcodeUsername) return undefined;
     let active = true;
     setLcState((s) => (s.status === 'ready' ? s : { ...s, status: 'loading' }));
-    const url = `${codingProfiles.leetcodeApiBase}/${codingProfiles.leetcodeUsername}/calendar`;
-    cachedFetchJson(url, {
-      cacheKey: `lc-cal:${codingProfiles.leetcodeUsername}`,
-    })
-      .then((data) => {
-        if (!active) return;
-        const rawCal =
-          typeof data.submissionCalendar === 'string'
-            ? JSON.parse(data.submissionCalendar)
-            : data.submissionCalendar || {};
-        const countByDate = {};
-        Object.entries(rawCal).forEach(([ts, cnt]) => {
-          const iso = new Date(Number(ts) * 1000).toISOString().slice(0, 10);
-          countByDate[iso] = Number(cnt) || 0;
-        });
 
-        const days = [];
-        const today = new Date();
-        for (let i = 364; i >= 0; i -= 1) {
-          const dt = new Date(today);
-          dt.setDate(today.getDate() - i);
-          const iso = dt.toISOString().slice(0, 10);
-          const count = countByDate[iso] || 0;
-          days.push({
-            date: iso,
-            count,
-            level: count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4,
-          });
-        }
-        const total = days.reduce((s, d) => s + d.count, 0);
-        setLcState({ status: 'ready', days, total });
-      })
-      .catch(() => {
-        if (active) setLcState({ status: 'error', days: [], total: 0 });
+    const primaryUrl =
+      codingProfiles.leetcodePrimaryApi ||
+      `https://leetcode-api-faisalshohag.vercel.app/${codingProfiles.leetcodeUsername}`;
+    const fallbackUrl = `${codingProfiles.leetcodeApiBase}/${codingProfiles.leetcodeUsername}/calendar`;
+
+    const applyCalendar = (data) => {
+      if (!active) return;
+      const rawCal =
+        typeof data.submissionCalendar === 'string'
+          ? JSON.parse(data.submissionCalendar)
+          : data.submissionCalendar || {};
+      const countByDate = {};
+      Object.entries(rawCal).forEach(([ts, cnt]) => {
+        const iso = new Date(Number(ts) * 1000).toISOString().slice(0, 10);
+        countByDate[iso] = (countByDate[iso] || 0) + (Number(cnt) || 0);
       });
+
+      const days = [];
+      const today = new Date();
+      for (let i = 364; i >= 0; i -= 1) {
+        const dt = new Date(today);
+        dt.setDate(today.getDate() - i);
+        const iso = dt.toISOString().slice(0, 10);
+        const count = countByDate[iso] || 0;
+        days.push({
+          date: iso,
+          count,
+          level: count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : count <= 6 ? 3 : 4,
+        });
+      }
+      const total = days.reduce((s, d) => s + d.count, 0);
+      const solved =
+        typeof data.totalSolved === 'number'
+          ? {
+              total: data.totalSolved,
+              easy: data.easySolved ?? 0,
+              medium: data.mediumSolved ?? 0,
+              hard: data.hardSolved ?? 0,
+            }
+          : null;
+      setLcState({ status: 'ready', days, total, solved });
+    };
+
+    cachedFetchJson(primaryUrl, {
+      cacheKey: `lc-profile:${codingProfiles.leetcodeUsername}`,
+    })
+      .then(applyCalendar)
+      .catch(() =>
+        cachedFetchJson(fallbackUrl, {
+          cacheKey: `lc-cal:${codingProfiles.leetcodeUsername}`,
+        })
+          .then(applyCalendar)
+          .catch(() => {
+            if (active) setLcState({ status: 'error', days: [], total: 0, solved: null });
+          })
+      );
 
     return () => {
       active = false;
@@ -247,7 +270,12 @@ export function CodingActivity() {
 
               {lcState.status === 'ready' && (
                 <>
-                  <div className="mb-4 flex flex-wrap gap-3">
+                  <div className="mb-4 flex flex-wrap gap-2.5">
+                    {lcState.solved && (
+                      <span className="rounded-lg border-[1.5px] border-ink bg-sage/25 px-3 py-1 font-mono text-xs text-ink">
+                        <strong>{lcState.solved.total}</strong> solved ({lcState.solved.easy}E · {lcState.solved.medium}M{lcState.solved.hard > 0 ? ` · ${lcState.solved.hard}H` : ''})
+                      </span>
+                    )}
                     <span className="rounded-lg border-[1.5px] border-ink bg-linen px-3 py-1 font-mono text-xs text-ink">
                       <strong>{lcState.total}</strong> submissions (last yr)
                     </span>

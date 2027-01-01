@@ -9,7 +9,9 @@ export const codingProfiles = {
   githubReposApi:
     'https://api.github.com/users/SaurabhLokhande2408/repos?sort=updated&per_page=100',
 
-  // Editable placeholder: set your exact LeetCode handle (e.g., 'saurabh_lc') to load live data.
-  leetcodeUsername: '',
+  // Verified LeetCode handle & live calendar APIs (Vercel primary, Render fallback).
+  leetcodeUsername: 'Saurabh_Lokhande',
+  leetcodeProfileUrl: 'https://leetcode.com/u/Saurabh_Lokhande/',
+  leetcodePrimaryApi: 'https://leetcode-api-faisalshohag.vercel.app/Saurabh_Lokhande',
   leetcodeApiBase: 'https://alfa-leetcode-api.onrender.com',
 };
